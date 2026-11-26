@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>新規利用者登録 - 個別機能訓練計画書システム</title>
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width: 700px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>新規利用者登録</h2>
+        <a href="/" class="btn btn-outline-secondary">← 一覧へ戻る</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <!-- method="POST" で入力データをPython側へ送信する -->
+            <form method="POST" action="/create_user">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">氏名 <span class="badge bg-danger">必須</span></label>
+                    <input type="text" name="name" class="form-control" placeholder="例：沖縄 太郎" required>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">年齢 <span class="badge bg-danger">必須</span></label>
+                        <input type="number" name="age" class="form-control" placeholder="例：80" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">要介護度 <span class="badge bg-danger">必須</span></label>
+                        <select name="care_level" class="form-select" required>
+                            <option value="">選択してください</option>
+                            <option value="要支援1">要支援1</option>
+                            <option value="要支援2">要支援2</option>
+                            <option value="要介護1">要介護1</option>
+                            <option value="要介護2">要介護2</option>
+                            <option value="要介護3">要介護3</option>
+                            <option value="要介護4">要介護4</option>
+                            <option value="要介護5">要介護5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">既往歴・合併症</label>
+                    <textarea name="medical_history" class="form-control" rows="2" placeholder="例：脳梗塞後遺症（右片麻痺）、高血圧、変形性膝関節症"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">居宅環境・生活状況</label>
+                    <textarea name="home_env" class="form-control" rows="2" placeholder="例：持ち家（玄関に段差2段あり、トイレに手すり設置済み）"></textarea>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">この内容で登録する</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

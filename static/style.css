@@ -1,0 +1,120 @@
+/* 全体の背景とフォント設定 */
+body {
+    background-color: #f4f6f9;
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* ヘッダー横並び */
+.d-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+/* 見出しサイズ（ご要望に合わせて大きめに設定） */
+h2 { font-size: 28px; margin: 8px 0; }
+h3 { font-size: 20px; margin: 0; color: #1e3a8a; }
+h4 { font-size: 16px; margin: 0 0 8px 0; color: #555; }
+h5 { font-size: 18px; margin: 0; }
+
+/* カード枠線と影 */
+.card {
+    background-color: #ffffff;
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #f8fafc;
+    padding: 14px 20px;
+    border-bottom: 1px solid #dce1e7;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* 2列レイアウト（既往歴・居宅環境） */
+.row {
+    display: flex;
+    gap: 20px;
+}
+.col-md-6 {
+    flex: 1;
+}
+.bg-light.rounded {
+    background-color: #f1f5f9;
+    padding: 14px;
+    border-radius: 6px;
+    border-left: 4px solid #3b82f6;
+    margin: 0;
+}
+
+/* ボタンデザイン */
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.btn-lg { padding: 12px 24px; font-size: 16px; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-primary { background-color: #2563eb; color: #fff; }
+.btn-success { background-color: #16a34a; color: #fff; }
+.btn-outline-primary { border-color: #2563eb; color: #2563eb; background: #fff; }
+.btn-outline-secondary { border-color: #64748b; color: #64748b; background: #fff; }
+
+/* バッジ（要介護度など） */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+.bg-danger { background-color: #dc2626; color: #fff; font-size: 11px; }
+
+/* テーブル（一覧表） */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.table th, .table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+.table th {
+    background-color: #f8fafc;
+    color: #475569;
+}
+
+/* フォーム入力欄 */
+.mb-3, .mb-4 { margin-bottom: 16px; }
+.form-label { display: block; margin-bottom: 6px; font-weight: bold; }
+.form-control, .form-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    box-sizing: border-box;
+}

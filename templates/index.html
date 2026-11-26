@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>個別機能訓練計画書 作成システム</title>
+    <!-- 見た目を整えるためのBootstrap（CSS）を読み込み -->
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <!-- ヘッダー部分 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>個別機能訓練計画書 作成システム</h2>
+        <a href="/create_user" class="btn btn-primary">+ 新規利用者登録</a>
+    </div>
+
+    <!-- 利用者一覧テーブル -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">利用者一覧</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>氏名</th>
+                        <th>年齢</th>
+                        <th>要介護度</th>
+                        <th>最新評価日</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Pythonから渡された users リストを1人ずつ表示（JavaのJSTLやfor文と同じ） -->
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td><strong>{{ user.name }}</strong> 様</td>
+                        <td>{{ user.age }}歳</td>
+                        <td><span class="badge bg-info text-dark">{{ user.care_level }}</span></td>
+                        <td>{{ user.last_eval_date }}</td>
+                        <td>
+                            <a href="/user/{{ user.id }}" class="btn btn-sm btn-outline-primary">詳細・計画書作成</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

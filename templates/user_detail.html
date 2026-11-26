@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ user.name }}様 詳細 - 個別機能訓練計画書システム</title>
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex">
+        <div>
+            <a href="/" class="btn btn-outline-secondary btn-sm">← 利用者一覧へ戻る</a>
+            <h2>
+                <strong>{{ user.name }}</strong> 様
+                <span style="font-size: 18px; color: #555; margin-left: 8px;">（{{ user.age }}歳 / <span class="badge">{{ user.care_level }}</span>）</span>
+            </h2>
+        </div>
+        <a href="/user/{{ user.id }}/create_plan" class="btn btn-success btn-lg">+ 新規評価・計画書作成</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="mb-0">基本情報・生活環境</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4 class="text-muted fw-bold">既往歴・合併症（リスク管理）</h4>
+                    <p class="bg-light rounded">
+                        {{ user.medical_history if user.medical_history else '登録なし' }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="text-muted fw-bold">居宅環境・生活状況</h4>
+                    <p class="bg-light rounded">
+                        {{ user.home_env if user.home_env else '登録なし' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex" style="margin-bottom: 0;">
+            <h3 class="mb-0">評価・個別機能訓練計画書の履歴</h3>
+            <span style="color: #64748b; font-size: 13px;">※3ヶ月ごとの見直し履歴</span>
+        </div>
+        <div class="card-body">
+            {% if plans %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>作成日</th>
+                            <th>BI合計</th>
+                            <th>FIM合計</th>
+                            <th>TUG</th>
+                            <th>短期目標（3ヶ月）</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plan in plans %}
+                        <tr>
+                            <td>{{ plan.plan_date }}</td>
+                            <td><strong>{{ plan.bi_total }}</strong> / 100点</td>
+                            <td><strong>{{ plan.fim_total }}</strong> / 126点</td>
+                            <td>{{ plan.tug_seconds ~ '秒' if plan.tug_seconds else '-' }}</td>
+                            <td>{{ plan.short_goal }}</td>
+                            <td>
+                                <a href="/plan/{{ plan.id }}" class="btn btn-sm btn-outline-primary">評価詳細</a>
+                                <a href="#" class="btn btn-sm btn-outline-success">Excel出力</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 30px 0; color: #64748b;">
+                    <p style="margin-bottom: 8px;">まだ個別機能訓練計画書が作成されていません。</p>
+                    <p style="font-size: 13px; margin: 0;">右上の「+ 新規評価・計画書作成」ボタンから最初の計画を作成してください。</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
