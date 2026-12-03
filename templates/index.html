@@ -8,21 +8,30 @@
 </head>
 <body class="bg-light">
 
-<div class="container mt-5">
-    <!-- ヘッダー部分 -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>個別機能訓練計画書 作成システム</h2>
-        <a href="/create_user" class="btn btn-primary">+ 新規利用者登録</a>
-    </div>
-
-    <!-- 利用者一覧テーブル -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">利用者一覧</h5>
+<div class="card">
+        <div class="card-header d-flex" style="margin-bottom: 0;">
+            <h3 class="mb-0">利用者一覧（{{ users|length }}名）</h3>
         </div>
         <div class="card-body">
-            <table class="table table-hover">
-                <thead class="table-light">
+            
+            <!-- 検索・絞り込みフォーム -->
+            <form method="GET" action="/" style="display: flex; gap: 10px; margin-bottom: 20px; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <input type="text" name="keyword" class="form-control" style="max-width: 260px;" placeholder="氏名で検索（例：沖縄）" value="{{ keyword }}">
+                <select name="care_level" class="form-select" style="max-width: 180px;">
+                    <option value="">すべての要介護度</option>
+                    {% for level in ['要支援1', '要支援2', '要介護1', '要介護2', '要介護3', '要介護4', '要介護5'] %}
+                    <option value="{{ level }}" {% if care_level == level %}selected{% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">🔍 検索</button>
+                {% if keyword or care_level %}
+                <a href="/" class="btn btn-outline-secondary">クリア</a>
+                {% endif %}
+            </form>
+
+            {% if users %}
+            <table class="table">
+                <thead>
                     <tr>
                         <th>ID</th>
                         <th>氏名</th>
@@ -33,13 +42,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Pythonから渡された users リストを1人ずつ表示（JavaのJSTLやfor文と同じ） -->
                     {% for user in users %}
                     <tr>
                         <td>{{ user.id }}</td>
                         <td><strong>{{ user.name }}</strong> 様</td>
                         <td>{{ user.age }}歳</td>
-                        <td><span class="badge bg-info text-dark">{{ user.care_level }}</span></td>
+                        <td><span class="badge">{{ user.care_level }}</span></td>
                         <td>{{ user.last_eval_date }}</td>
                         <td>
                             <a href="/user/{{ user.id }}" class="btn btn-sm btn-outline-primary">詳細・計画書作成</a>
@@ -48,9 +56,14 @@
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <div style="text-align: center; padding: 30px 0; color: #64748b;">
+                該当する利用者が見つかりませんでした。
+            </div>
+            {% endif %}
+
         </div>
     </div>
-</div>
 
 </body>
 </html>

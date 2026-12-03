@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>評価・計画書の訂正・加筆 - {{ user.name }}様</title>
+    <link href="/static/style.css" rel="stylesheet">
+    <style>
+        .score-box { background: #eff6ff; border: 2px solid #3b82f6; border-radius: 8px; padding: 12px 20px; display: flex; justify-content: space-around; margin-bottom: 20px; }
+        .score-item { text-align: center; }
+        .score-num { font-size: 26px; font-weight: bold; color: #1d4ed8; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .tab-btn { padding: 8px 20px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .eval-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .eval-table th, .eval-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        .eval-table th { background: #f8fafc; width: 35%; text-align: left; }
+        .radio-group label { margin-right: 12px; cursor: pointer; display: inline-block; padding: 4px 8px; background: #f1f5f9; border-radius: 4px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="d-flex">
+        <div>
+            <a href="/plan/{{ plan.id }}" class="btn btn-outline-secondary btn-sm">← 評価詳細へ戻る</a>
+            <h2>評価・計画書の訂正・加筆（{{ user.name }} 様）</h2>
+        </div>
+    </div>
+
+    <form method="POST" action="/plan/{{ plan.id }}/edit">
+        
+        <div class="card">
+            <div class="card-header"><h3>1. 評価実施日・既往歴確認</h3></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">評価・計画作成日 <span class="badge bg-danger">必須</span></label>
+                        <input type="date" name="plan_date" class="form-control" value="{{ plan.plan_date }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">リスク管理（登録済み既往歴）</label>
+                        <p class="bg-light rounded" style="font-size: 14px;">{{ user.medical_history if user.medical_history else '特記なし' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>2. ADL評価（Barthel Index / FIM）</h3></div>
+            <div class="card-body">
+                
+                <div class="score-box">
+                    <div class="score-item">
+                        <div style="font-size: 13px; color: #475569;">Barthel Index 合計</div>
+                        <div><span id="bi-total-display" class="score-num">{{ plan.bi_total }}</span> / 100点</div>
+                    </div>
+                    <div class="score-item">
+                        <div style="font-size: 13px; color: #475569;">FIM 総合計（運動 / 認知）</div>
+                        <div>
+                            <span id="fim-total-display" class="score-num">{{ plan.fim_total }}</span> / 126点
+                            <span style="font-size: 14px; color: #475569;">（運動: <span id="fim-motor-display">0</span> / 認知: <span id="fim-cog-display">0</span>）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-buttons">
+                    <button type="button" class="tab-btn active" onclick="switchTab('bi', this)">Barthel Index（10項目）を編集</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('fim', this)">FIM（18項目）を編集</button>
+                </div>
+
+                <div class="bi-area">
+                    <table class="eval-table">
+                        {% for key, label, scores in [
+                            ('bi_feeding', '1. 食事', [10, 5, 0]),
+                            ('bi_transfer', '2. 車椅子-ベッド移乗', [15, 10, 5, 0]),
+                            ('bi_grooming', '3. 整容', [5, 0]),
+                            ('bi_toilet', '4. トイレ動作', [10, 5, 0]),
+                            ('bi_bathing', '5. 入浴', [5, 0]),
+                            ('bi_mobility', '6. 移動（歩行・車椅子）', [15, 10, 5, 0]),
+                            ('bi_stairs', '7. 階段昇降', [10, 5, 0]),
+                            ('bi_dressing', '8. 更衣', [10, 5, 0]),
+                            ('bi_bowels', '9. 排便コントロール', [10, 5, 0]),
+                            ('bi_bladder', '10. 排尿コントロール', [10, 5, 0])
+                        ] %}
+                        <tr>
+                            <th>{{ label }}</th>
+                            <td class="radio-group">
+                                {% for s in scores %}
+                                <label><input type="radio" name="{{ key }}" value="{{ s }}" class="bi-radio" {% if plan[key] == s %}checked{% endif %} onchange="calcScores()"> {{ s }}点</label>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                <div class="fim-area" style="display: none;">
+                    <p style="font-size: 13px; color: #64748b; margin-top: 0;">※ 7:完全自立 / 6:修正自立 / 5:監視 / 4:最小介助 / 3:中等度介助 / 2:最大介助 / 1:全介助</p>
+                    <h4 style="margin-top: 15px; color: #1e3a8a;">【運動項目（13項目）】</h4>
+                    <table class="eval-table">
+                        {% for name, label in [('fim_eating', 'A. 食事'), ('fim_grooming', 'B. 整容'), ('fim_bathing', 'C. 清拭・入浴'), ('fim_dressing_upper', 'D. 更衣（上半身）'), ('fim_dressing_lower', 'E. 更衣（下半身）'), ('fim_toileting', 'F. トイレ動作'), ('fim_bladder', 'G. 排尿管理'), ('fim_bowel', 'H. 排便管理'), ('fim_transfer_bed', 'I. 移乗（ベッド・椅子）'), ('fim_transfer_toilet', 'J. 移乗（トイレ）'), ('fim_transfer_tub', 'K. 移乗（浴槽）'), ('fim_locomotion', 'L. 移動（歩行・車椅子）'), ('fim_stairs', 'M. 階段')] %}
+                        <tr>
+                            <th>{{ label }}</th>
+                            <td>
+                                <select name="{{ name }}" class="form-select fim-motor-select" style="width: 180px;" onchange="calcScores()">
+                                    {% for i in range(7, 0, -1) %}
+                                    <option value="{{ i }}" {% if plan[name] == i %}selected{% endif %}>{{ i }}点</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    <h4 style="margin-top: 20px; color: #1e3a8a;">【認知項目（5項目）】</h4>
+                    <table class="eval-table">
+                        {% for name, label in [('fim_comprehension', 'N. 理解'), ('fim_expression', 'O. 表出'), ('fim_social', 'P. 社会的交流'), ('fim_problem_solving', 'Q. 問題解決'), ('fim_memory', 'R. 記憶')] %}
+                        <tr>
+                            <th>{{ label }}</th>
+                            <td>
+                                <select name="{{ name }}" class="form-select fim-cog-select" style="width: 180px;" onchange="calcScores()">
+                                    {% for i in range(7, 0, -1) %}
+                                    <option value="{{ i }}" {% if plan[name] == i %}selected{% endif %}>{{ i }}点</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>3. 身体機能・運動機能評価（BRS・TUG・ROM/MMT）</h3></div>
+            <div class="card-body">
+                <div class="mb-4" style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <label class="form-label">Brunnstrom Stage（片麻痺評価）</label>
+                    <div class="mb-3">
+                        <select name="paralysis_side" class="form-select paralysis-select" style="max-width: 250px;" onchange="toggleBrs()">
+                            {% for side in ['麻痺なし', '右片麻痺', '左片麻痺', '両側麻痺'] %}
+                            <option value="{{ side }}" {% if plan.paralysis_side == side %}selected{% endif %}>{{ side }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="grid-3">
+                        {% for col, title in [('brs_upper', '上肢 Stage'), ('brs_hand', '手指 Stage'), ('brs_lower', '下肢 Stage')] %}
+                        <div>
+                            <label class="form-label" style="font-size: 13px;">{{ title }}</label>
+                            <select name="{{ col }}" class="form-select brs-select">
+                                <option value="-" {% if plan[col] == '-' %}selected{% endif %}>-</option>
+                                {% for st in ['Stage I', 'Stage II', 'Stage III', 'Stage IV', 'Stage V', 'Stage VI'] %}
+                                <option value="{{ st }}" {% if plan[col] == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">TUG（秒数）</label>
+                        <input type="number" step="0.1" name="tug_seconds" class="form-control" value="{{ plan.tug_seconds if plan.tug_seconds else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">TUG 補助具・観察所見</label>
+                        <input type="text" name="tug_note" class="form-control" value="{{ plan.tug_note }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ROM・MMT・バランス等の所見</label>
+                    <textarea name="rom_mmt_note" class="form-control" rows="3">{{ plan.rom_mmt_note }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>4. 目標設定・個別機能訓練プログラム</h3></div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">本人・家族の希望</label>
+                    <input type="text" name="user_hope" class="form-control" value="{{ plan.user_hope }}">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">長期目標（6ヶ月）</label>
+                        <input type="text" name="long_goal" class="form-control" value="{{ plan.long_goal }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">短期目標（3ヶ月） <span class="badge bg-danger">必須</span></label>
+                        <input type="text" name="short_goal" class="form-control" value="{{ plan.short_goal }}" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">機能訓練プログラム ①</label>
+                    <input type="text" name="program_1" class="form-control" value="{{ plan.program_1 }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">機能訓練プログラム ②</label>
+                    <input type="text" name="program_2" class="form-control" value="{{ plan.program_2 }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">機能訓練プログラム ③</label>
+                    <input type="text" name="program_3" class="form-control" value="{{ plan.program_3 }}">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">訓練実施上の留意点・リスク管理</label>
+                    <textarea name="precaution" class="form-control" rows="2">{{ plan.precaution }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">訂正・加筆した内容で計画書を更新する</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function switchTab(mode, btn) {
+        document.querySelector('.bi-area').style.display = (mode === 'bi') ? 'block' : 'none';
+        document.querySelector('.fim-area').style.display = (mode === 'fim') ? 'block' : 'none';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    function calcScores() {
+        let bi = 0; document.querySelectorAll('.bi-radio:checked').forEach(r => bi += parseInt(r.value));
+        document.getElementById('bi-total-display').textContent = bi;
+        let m = 0; document.querySelectorAll('.fim-motor-select').forEach(s => m += parseInt(s.value));
+        let c = 0; document.querySelectorAll('.fim-cog-select').forEach(s => c += parseInt(s.value));
+        document.getElementById('fim-motor-display').textContent = m;
+        document.getElementById('fim-cog-display').textContent = c;
+        document.getElementById('fim-total-display').textContent = m + c;
+    }
+    function toggleBrs() {
+        const side = document.querySelector('.paralysis-select').value;
+        document.querySelectorAll('.brs-select').forEach(s => {
+            s.disabled = (side === '麻痺なし');
+            if (side === '麻痺なし') s.value = '-';
+            else if (s.value === '-') s.value = 'Stage IV';
+        });
+    }
+    window.onload = function() {
+        calcScores();
+        toggleBrs();
+    };
+</script>
+</body>
+</html>

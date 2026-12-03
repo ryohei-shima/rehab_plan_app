@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>利用者基本情報の編集 - {{ user.name }}様</title>
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container" style="max-width: 700px;">
+    <div class="d-flex">
+        <div>
+            <a href="/user/{{ user.id }}" class="btn btn-outline-secondary btn-sm">← 詳細画面へ戻る</a>
+            <h2>利用者基本情報の編集（{{ user.name }} 様）</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="/user/{{ user.id }}/edit">
+                <div class="mb-3">
+                    <label class="form-label">氏名 <span class="badge bg-danger">必須</span></label>
+                    <input type="text" name="name" class="form-control" value="{{ user.name }}" required>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">年齢 <span class="badge bg-danger">必須</span></label>
+                        <input type="number" name="age" class="form-control" value="{{ user.age }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">要介護度 <span class="badge bg-danger">必須</span></label>
+                        <select name="care_level" class="form-select" required>
+                            {% for level in ['要支援1', '要支援2', '要介護1', '要介護2', '要介護3', '要介護4', '要介護5'] %}
+                            <option value="{{ level }}" {% if user.care_level == level %}selected{% endif %}>{{ level }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">既往歴・合併症（リスク管理）</label>
+                    <textarea name="medical_history" class="form-control" rows="2">{{ user.medical_history }}</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">居宅環境・生活状況</label>
+                    <textarea name="home_env" class="form-control" rows="2">{{ user.home_env }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">この内容で基本情報を更新する</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -21,7 +21,10 @@
 
     <div class="card">
         <div class="card-header">
+            <div class="card-header d-flex" style="margin-bottom: 0;">
             <h3 class="mb-0">基本情報・生活環境</h3>
+            <a href="/user/{{ user.id }}/edit" class="btn btn-sm btn-outline-primary">✎ 基本情報を編集</a>
+        </div>
         </div>
         <div class="card-body">
             <div class="row">
@@ -69,7 +72,7 @@
                             <td>{{ plan.short_goal }}</td>
                             <td>
                                 <a href="/plan/{{ plan.id }}" class="btn btn-sm btn-outline-primary">評価詳細</a>
-                                <a href="#" class="btn btn-sm btn-outline-success">Excel出力</a>
+                                <a href="/plan/{{ plan.id }}/download_excel" class="btn btn-sm btn-outline-success">Excel出力</a>
                             </td>
                         </tr>
                         {% endfor %}
